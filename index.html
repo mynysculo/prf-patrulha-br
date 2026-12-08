@@ -1,336 +1,51 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#060d19" />
-  <title>PRF • Patrulha BR — Jogo de Tiro 2D</title>
-  <meta name="description" content="Patrulha BR: jogo de tiro tático 2D da Polícia Rodoviária Federal. Escolha o turno, o fardamento e o armamento e responda às ocorrências da BR-101." />
-  <meta name="author" content="Patrulha BR" />
-  <meta property="og:title" content="PRF • Patrulha BR" />
-  <meta property="og:description" content="Jogo de tiro tático 2D da Polícia Rodoviária Federal. Turno, fardamento, armamento e ocorrências na BR-101." />
-  <meta property="og:type" content="website" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 72'%3E%3Cpath d='M32 3 6 13v20c0 16 11 27 26 32 15-5 26-16 26-32V13Z' fill='%230c1b30' stroke='%23f5c451' stroke-width='4'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="css/style.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#071523">
+  <meta name="description" content="PRF Patrulha BR — simulador 2D de patrulhamento, fiscalização e atendimento na BR-101.">
+  <link rel="icon" href="data:,">
+  <title>PRF Patrulha BR — Central Operacional</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <main id="app">
-    <canvas id="game" aria-label="Área do jogo"></canvas>
+    <canvas id="world" aria-label="Mapa operacional 2D"></canvas>
+    <div class="scanlines"></div>
 
-    <!-- ======================= HUD ======================= -->
-    <div id="hud" class="hud is-hidden" aria-hidden="true">
-      <header class="hud-top">
-        <section class="hud-panel officer">
-          <div class="officer-id"><span class="pulse-dot"></span> PRF <span class="sep">•</span> R-04</div>
-          <div class="stat">
-            <span class="stat-label">VIDA</span>
-            <div class="bar bar-hp"><i id="barHp"></i></div>
-            <span class="stat-val" id="valHp">100</span>
-          </div>
-          <div class="stat">
-            <span class="stat-label">COLETE</span>
-            <div class="bar bar-armor"><i id="barArmor"></i></div>
-            <span class="stat-val" id="valArmor">0</span>
-          </div>
-          <div class="stat">
-            <span class="stat-label">FÔLEGO</span>
-            <div class="bar bar-stam"><i id="barStam"></i></div>
-            <span class="stat-val" id="valStam">100</span>
-          </div>
-        </section>
+    <section id="menu" class="screen active">
+      <div class="menu-glow"></div>
+      <div class="menu-grid">
+        <div class="brand-lockup">
+          <div class="crest">PRF</div>
+          <div><span class="overline">POLÍCIA RODOVIÁRIA FEDERAL</span><h1>PATRULHA <b>BR</b></h1><p>Simulação operacional 2D • BR-101</p></div>
+        </div>
+        <div class="menu-copy"><span class="eyebrow">CENTRAL OPERACIONAL • SETOR 04</span><h2>Uma rodovia inteira<br><strong>precisa de você.</strong></h2><p>Patrulhe, aborde, fiscalize, atenda sinistros e tome decisões que mantêm a circulação segura. O confronto é exceção. O serviço é a missão.</p></div>
+        <div class="menu-actions"><button class="primary" data-action="briefing">Assumir o turno <small>escala, setor e equipamento</small></button><button data-action="howto">Como funciona <small>procedimentos e controles</small></button></div>
+        <div class="career"><div><span>ATENDIMENTOS</span><b id="careerCalls">0</b></div><div><span>AUTOS</span><b id="careerFines">0</b></div><div><span>SINISTROS</span><b id="careerAccidents">0</b></div><div><span>ÍNDICE DE SERVIÇO</span><b id="careerScore">0</b></div></div>
+        <aside class="dispatch-card"><div class="card-head"><i></i> CENTRAL DE DESPACHO <small>ONLINE</small></div><div class="dispatch-line"><span>Unidade</span><b>Posto PRF KM 412</b></div><div class="dispatch-line"><span>Setor</span><b>BR-101 • Norte</b></div><div class="dispatch-line"><span>Situação</span><b class="ok">Cobertura ativa</b></div><p>O próximo chamado pode ser uma abordagem simples, uma pane ou uma ocorrência com vítima. Leia o contexto antes de decidir.</p></aside>
+      </div>
+    </section>
 
-        <section class="hud-center">
-          <div class="wave-pill" id="wavePill"><span id="waveLabel">ONDA 1 / 5</span></div>
-          <div class="objective" id="objectiveText">Responda à ocorrência</div>
-          <div class="toast" id="toast" role="status"></div>
-        </section>
+    <section id="briefing" class="screen panel-screen"><div class="panel-wrap"><header class="panel-header"><button class="back" data-action="menu">←</button><div><span class="eyebrow">ESCALA OPERACIONAL</span><h2>Assumir o turno</h2></div><div class="credit-chip"><span>CAIXA DA UNIDADE</span><b id="briefCredits">R$ 0</b></div></header><div class="brief-grid"><div><h3>Escolha a escala</h3><div class="choice-list"><button class="choice selected" data-shift="dia"><b>Escala diurna</b><span>06:00 — 18:00 • tráfego alto • visibilidade ampla</span><em>ROTINA</em></button><button class="choice" data-shift="noite"><b>Escala noturna</b><span>18:00 — 06:00 • menor visibilidade • mais chamados de apoio</span><em>ATENÇÃO</em></button><button class="choice" data-shift="operacao"><b>Operação integrada</b><span>Fiscalização direcionada • blitz educativa • apoio de outras equipes</span><em>PLANEJADA</em></button></div></div><div><h3>Equipamento e dupla</h3><div class="loadout-card"><div class="loadout-icon">◉</div><div><b>Equipe R-04</b><p>Você + PRF Almeida</p><small>Viatura caracterizada • rádio • cones • etilômetro • tablet operacional</small></div></div><div class="brief-note"><b>Antes de sair</b><p>Confira o rádio, retire os cones no almoxarifado e escolha se começa no posto ou já em patrulhamento.</p></div><button class="primary wide" data-action="start">Iniciar escala <small>entrar no posto e receber o rádio</small></button></div></div></div></section>
 
-        <section class="hud-panel credits">
-          <span class="stat-label">CRÉDITOS DO TURNO</span>
-          <strong id="shiftCredits">0</strong>
-          <span class="mult" id="payMult">x1.00</span>
-        </section>
-      </header>
+    <section id="howto" class="screen panel-screen"><div class="panel-wrap narrow"><header class="panel-header"><button class="back" data-action="menu">←</button><div><span class="eyebrow">MANUAL DE SERVIÇO</span><h2>Como funciona</h2></div></header><div class="manual-grid"><article><b>01 • POSTO E RÁDIO</b><p>Comece no posto operacional. Acesse o rádio, o mapa, o pátio e o almoxarifado. Você decide quando sair e qual chamado priorizar.</p></article><article><b>02 • DESLOCAMENTO</b><p>Entre na viatura, siga a rodovia e use os bolsões de abordagem. Reduza a velocidade e use a sinalização antes de parar outro veículo.</p></article><article><b>03 • ABORDAGEM</b><p>Identifique-se, solicite documentos, consulte o veículo e faça a vistoria visual. Nem toda irregularidade exige remoção.</p></article><article><b>04 • DECISÃO</b><p>Oriente, autue, regularize, recolha documento, remova ou peça apoio. O índice de serviço premia segurança e decisão proporcional.</p></article><article><b>05 • APOIO</b><p>Patrulhas comuns apoiam ocorrências de risco. NOE e GRR são recursos especializados para situações atípicas e complexas, não para uma fiscalização comum.</p></article><article><b>06 • CONTROLES</b><p><kbd>WASD</kbd> mover • <kbd>E</kbd> interagir • <kbd>R</kbd> rádio • <kbd>M</kbd> mapa • <kbd>Esc</kbd> pausar. No carro, WASD controla a viatura.</p></article></div></div></section>
 
-      <footer class="hud-bottom">
-        <section class="hud-panel weapon">
-          <div class="weapon-name" id="weaponName">PT-840</div>
-          <div class="weapon-ammo"><b id="ammoMag">15</b><span id="ammoRes">90</span></div>
-          <div class="weapon-hint"><kbd>R</kbd> recarregar <kbd>Q</kbd> trocar</div>
-        </section>
+    <section id="report" class="screen panel-screen"><div class="panel-wrap narrow"><header class="panel-header"><div><span class="eyebrow">FIM DA ESCALA</span><h2>Relatório operacional</h2></div><div id="reportStamp" class="stamp">PROTOCOLO ENCERRADO</div></header><div id="reportContent" class="report-content"></div><div class="report-actions"><button class="primary" data-action="briefing">Nova escala</button><button data-action="menu">Voltar ao menu</button></div></div></section>
 
-        <div class="prompt" id="promptText"></div>
+    <section id="pause" class="screen dim"><div class="pause-card"><span class="eyebrow">CENTRAL EM PAUSA</span><h2>Patrulha suspensa</h2><p id="pauseDetail">O rádio e o trânsito continuam aguardando.</p><button class="primary" data-action="resume">Retomar</button><button data-action="finish">Encerrar escala</button><button data-action="menu">Sair para o menu</button></div></section>
 
-        <section class="hud-panel radar-wrap">
-          <canvas id="radar" width="180" height="112"></canvas>
-          <span class="radar-label">SETOR</span>
-        </section>
-      </footer>
+    <div id="hud" class="hidden">
+      <header class="topbar"><div class="unit-mark"><span class="dot"></span><b>PRF R-04</b><small id="hudShift">ESCALA DIURNA</small></div><div class="sector"><span id="hudMode">POSTO OPERACIONAL</span><b id="hudSector">KM 412 • BASE</b></div><div class="top-actions"><button data-action="radio" title="Rádio">RÁDIO <b id="radioCount">0</b></button><button data-action="map" title="Mapa">MAPA <b>M</b></button><button data-action="pause" title="Pausar">PAUSA <b>Esc</b></button></div></header>
+      <aside class="hud-left"><div class="status-card"><span class="label">EQUIPE R-04</span><div class="status-line"><span>Condição</span><b class="ok">Em serviço</b></div><div class="status-line"><span>Viatura</span><b id="carStatus">No posto</b></div><div class="status-line"><span>Cones</span><b id="coneStatus">0/6</b></div></div><div class="objective-card"><span class="label">OBJETIVO ATUAL</span><h3 id="objectiveTitle">Aguardando despacho</h3><p id="objectiveText">Acesse o rádio no posto para receber uma ocorrência.</p><div class="progress"><i id="objectiveProgress"></i></div></div></aside>
+      <aside class="hud-right"><div class="score-card"><span>ÍNDICE DE SERVIÇO</span><strong id="serviceScore">0</strong><small id="scoreDelta">escala iniciada</small></div><div class="mini-map"><canvas id="minimap" width="220" height="130"></canvas><span>MAPA TÁTICO • SETOR 04</span></div></aside>
+      <footer class="bottombar"><div class="controls"><kbd>WASD</kbd> mover <kbd>E</kbd> interagir <kbd>R</kbd> rádio <kbd>M</kbd> mapa</div><div class="speed"><span id="vehicleIcon">PED</span><b id="speedValue">0</b> km/h</div><div class="interaction" id="interaction">Aguardando ação</div></footer>
     </div>
 
-    <!-- ======================= OVERLAY ======================= -->
-    <div id="overlay" class="overlay">
-
-      <!-- ---------- TÍTULO ---------- -->
-      <section class="screen is-active" id="screen-title">
-        <div class="screen-bg"></div>
-        <div class="title-grid">
-          <div class="title-main">
-            <header class="brand">
-              <div class="brand-badge" aria-hidden="true">
-                <svg viewBox="0 0 64 72">
-                  <path d="M32 3 6 13v20c0 16 11 27 26 32 15-5 26-16 26-32V13Z" fill="url(#shieldGrad)" stroke="#f5c451" stroke-width="3" />
-                  <path d="M32 10 12 17.6V33c0 12.4 8.3 21 20 25 11.7-4 20-12.6 20-25V17.6Z" fill="none" stroke="rgba(245,196,81,.35)" stroke-width="1.5" />
-                  <text x="32" y="41" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="800" fill="#f5c451" letter-spacing="1">PRF</text>
-                  <defs>
-                    <linearGradient id="shieldGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0" stop-color="#16324f" />
-                      <stop offset="1" stop-color="#081527" />
-                    </linearGradient>
-                  </defs>
-                </svg>
-              </div>
-              <div class="brand-text">
-                <p class="eyebrow">Polícia Rodoviária Federal</p>
-                <h1 class="brand-title">PATRULHA <span>BR</span></h1>
-                <p class="brand-sub">Operação tática 2D • BR-101</p>
-              </div>
-            </header>
-
-            <p class="pitch">
-              Assuma o turno, monte o fardamento e responda às ocorrências da rodovia mais vigiada do país.
-              Voz de prisão, uso progressivo da força e zero margem para erro.
-            </p>
-
-            <div class="menu-actions">
-              <button class="btn btn-gold btn-lg" data-action="briefing">
-                <span>Iniciar turno</span>
-                <small>Turno, fardamento e armamento</small>
-              </button>
-              <button class="btn btn-ghost" data-action="armory">
-                <span>Arsenal</span>
-                <small>Comprar e equipar</small>
-              </button>
-              <button class="btn btn-ghost" data-action="help">
-                <span>Como jogar</span>
-                <small>Controles e regras</small>
-              </button>
-            </div>
-
-            <div class="career" aria-label="Estatísticas da carreira">
-              <div class="career-item"><span>CRÉDITOS</span><b id="statCredits">0</b></div>
-              <div class="career-item"><span>MELHOR ONDA</span><b id="statBest">0</b></div>
-              <div class="career-item"><span>ABATES</span><b id="statKills">0</b></div>
-              <div class="career-item"><span>PRISÕES</span><b id="statArrests">0</b></div>
-            </div>
-
-            <p class="touch-note">Este jogo foi feito para teclado e mouse — em celular ou tablet a mira não funciona.</p>
-          </div>
-
-          <aside class="dossier">
-            <div class="dossier-head">
-              <span class="led"></span>
-              <h2>Central de operações</h2>
-              <span class="dossier-code">QGD-04</span>
-            </div>
-            <dl class="dossier-list">
-              <div><dt>Efetivo</dt><dd>Agente R-04</dd></div>
-              <div><dt>Viatura</dt><dd>PRF-4.102</dd></div>
-              <div><dt>Situação</dt><dd class="ok">Pronto para o turno</dd></div>
-            </dl>
-            <p class="dossier-tip" id="titleTip">Dica: ao apontar a arma para um suspeito ferido, use <kbd>E</kbd> para ordenar a rendição — a prisão paga mais que o abate.</p>
-            <div class="dossier-stamp">SALVO NESTE NAVEGADOR</div>
-          </aside>
-        </div>
-      </section>
-
-      <!-- ---------- BRIEFING ---------- -->
-      <section class="screen" id="screen-briefing">
-        <div class="screen-bg"></div>
-        <div class="screen-inner">
-          <header class="screen-head">
-            <button class="btn-back" data-action="back-title" aria-label="Voltar ao menu">←</button>
-            <div>
-              <p class="eyebrow">Escala operacional</p>
-              <h2 class="screen-title">Briefing do turno</h2>
-            </div>
-            <div class="credit-chip"><span>CRÉDITOS</span><b id="briefingCredits">0</b></div>
-          </header>
-
-          <div class="brief-grid">
-            <div class="brief-col">
-              <h3 class="col-title"><span>01</span> Turno</h3>
-              <div class="card-list" id="shiftCards"></div>
-            </div>
-            <div class="brief-col">
-              <h3 class="col-title"><span>02</span> Fardamento</h3>
-              <div class="card-list" id="uniformCards"></div>
-              <h3 class="col-title"><span>03</span> Acessório</h3>
-              <div class="card-list compact" id="accessoryCards"></div>
-            </div>
-            <div class="brief-col">
-              <h3 class="col-title"><span>04</span> Arma primária</h3>
-              <div class="card-list" id="weaponCards"></div>
-            </div>
-          </div>
-
-          <footer class="brief-footer">
-            <div class="brief-summary">
-              <div><span>Pagamento</span><b id="sumPay">x1.00</b></div>
-              <div><span>Ondas</span><b id="sumWaves">5</b></div>
-              <div><span>Risco</span><b id="sumRisk">Moderado</b></div>
-              <div><span>Vida + colete</span><b id="sumArmor">100</b></div>
-            </div>
-            <button class="btn btn-gold btn-lg" data-action="start-shift" id="startShiftBtn">
-              <span>Iniciar patrulha</span>
-              <small id="startShiftSub">Turno diurno • Operacional</small>
-            </button>
-          </footer>
-        </div>
-      </section>
-
-      <!-- ---------- ARSENAL ---------- -->
-      <section class="screen" id="screen-armory">
-        <div class="screen-bg"></div>
-        <div class="screen-inner">
-          <header class="screen-head">
-            <button class="btn-back" data-action="back-title" aria-label="Voltar ao menu">←</button>
-            <div>
-              <p class="eyebrow">Almoxarifado da unidade</p>
-              <h2 class="screen-title">Arsenal e fardamento</h2>
-            </div>
-            <div class="credit-chip"><span>CRÉDITOS</span><b id="armoryCredits">0</b></div>
-          </header>
-
-          <div class="tabs" role="tablist">
-            <button class="tab is-active" data-action="tab-weapons" id="tabWeapons" role="tab">Armamento</button>
-            <button class="tab" data-action="tab-gear" id="tabGear" role="tab">Fardamento</button>
-          </div>
-
-          <div class="armory-panel" id="panelWeapons">
-            <div class="armory-grid" id="armoryWeapons"></div>
-            <p class="armory-note">A pistola PT-840 é o armamento de dotação e acompanha o agente em todos os turnos como arma secundária.</p>
-          </div>
-
-          <div class="armory-panel is-hidden" id="panelGear">
-            <div class="armory-grid" id="armoryGear"></div>
-            <p class="armory-note">Fardamento define velocidade, colete e resistência. Acessórios somam proteção ou visão noturna.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- ---------- AJUDA ---------- -->
-      <section class="screen" id="screen-help">
-        <div class="screen-bg"></div>
-        <div class="screen-inner">
-          <header class="screen-head">
-            <button class="btn-back" data-action="back-title" aria-label="Voltar ao menu">←</button>
-            <div>
-              <p class="eyebrow">Manual do agente</p>
-              <h2 class="screen-title">Como jogar</h2>
-            </div>
-          </header>
-
-          <div class="help-grid">
-            <div class="help-card">
-              <h3>Controles</h3>
-              <ul class="keymap">
-                <li><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span> Movimentação</li>
-                <li><span><kbd>Mouse</kbd></span> Mirar / atirar</li>
-                <li><span><kbd>Shift</kbd></span> Correr (gasta fôlego)</li>
-                <li><span><kbd>Espaço</kbd></span> Rolamento tático</li>
-                <li><span><kbd>R</kbd></span> Recarregar</li>
-                <li><span><kbd>Q</kbd></span> Trocar de arma</li>
-                <li><span><kbd>E</kbd></span> Voz de prisão / algemar / reabastecer</li>
-                <li><span><kbd>Esc</kbd></span> Pausar</li>
-              </ul>
-            </div>
-
-            <div class="help-card">
-              <h3>Uso progressivo da força</h3>
-              <ol class="rules">
-                <li><b>Voz de prisão.</b> Chegue a até 260&nbsp;px de um suspeito e pressione <kbd>E</kbd>. Ele pode se render — quanto menor a vida dele, maior a chance.</li>
-                <li><b>Algemar.</b> Aproxime-se do rendido e pressione <kbd>E</kbd> por 1&nbsp;s para prender. A prisão rende 1,5&nbsp;× os créditos do abate.</li>
-                <li><b>Excesso de força.</b> Atirar em suspeito rendido ou em civil gera penalidade nos créditos do turno.</li>
-                <li><b>Suspeitos rendidos</b> continuam no local até serem algemados.</li>
-              </ol>
-            </div>
-
-            <div class="help-card">
-              <h3>Turnos e adversidades</h3>
-              <ul class="rules">
-                <li><b>Diurno:</b> visibilidade total, pagamento padrão.</li>
-                <li><b>Noturno:</b> escuridão e lanterna — inimigos mais agressivos, +40&nbsp;% de pagamento.</li>
-                <li><b>Operação Blitz:</b> chuva, relâmpagos e mais ondas. +75&nbsp;% de pagamento.</li>
-                <li>Viatura reabastece munição e saúde uma vez a cada 45&nbsp;s.</li>
-              </ul>
-            </div>
-
-            <div class="help-card">
-              <h3>Missão</h3>
-              <p class="help-text">
-                Sobreviva a todas as ondas do turno para concluir a patrulha. Se cair em serviço, recebe apenas
-                parte dos créditos. Depois de cada onda você pode continuar ou encerrar o turno pela pausa.
-                Todo o progresso fica salvo no navegador.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ---------- PAUSA ---------- -->
-      <section class="screen screen-dim" id="screen-pause">
-        <div class="modal">
-          <p class="eyebrow">Patrulha interrompida</p>
-          <h2 class="modal-title">Pausa</h2>
-          <div class="modal-actions">
-            <button class="btn btn-gold" data-action="resume"><span>Continuar patrulha</span></button>
-            <button class="btn btn-ghost" data-action="end-shift"><span>Encerrar turno</span><small>Sacar créditos e voltar</small></button>
-            <button class="btn btn-ghost" data-action="restart"><span>Reiniciar turno</span><small>Recomeçar esta escala</small></button>
-            <button class="btn btn-ghost" data-action="toggle-sound"><span id="soundLabel">Som: ligado</span></button>
-            <button class="btn btn-danger" data-action="to-menu"><span>Sair para o menu</span><small>Perde os créditos do turno</small></button>
-          </div>
-        </div>
-      </section>
-
-      <!-- ---------- RESULTADOS ---------- -->
-      <section class="screen screen-dim" id="screen-results">
-        <div class="modal modal-wide">
-          <p class="eyebrow" id="resultsEyebrow">Relatório de ocorrência</p>
-          <h2 class="modal-title" id="resultsTitle">Turno concluído</h2>
-          <p class="modal-sub" id="resultsSubtitle">BR-101 liberada.</p>
-
-          <div class="results-grid" id="resultsStats"></div>
-          <div class="results-breakdown" id="resultsBreakdown"></div>
-
-          <div class="results-total">
-            <span>CRÉDITOS CREDITADOS</span>
-            <b id="resultsTotal">+0</b>
-          </div>
-
-          <div class="modal-actions row">
-            <button class="btn btn-gold" data-action="briefing"><span>Novo turno</span></button>
-            <button class="btn btn-ghost" data-action="to-menu"><span>Menu principal</span></button>
-          </div>
-        </div>
-      </section>
-    </div>
-
-    <noscript>
-      <div class="noscript">Este jogo precisa de JavaScript ativado para funcionar.</div>
-    </noscript>
+    <div id="toast" class="toast"></div>
+    <div id="modal" class="modal hidden"><div class="modal-card"><button class="modal-close" data-action="close-modal">×</button><div id="modalContent"></div></div></div>
   </main>
-
-  <script src="js/utils.js"></script>
-  <script src="js/save.js"></script>
-  <script src="js/weapons.js"></script>
-  <script src="js/gear.js"></script>
-  <script src="js/audio.js"></script>
-  <script src="js/input.js"></script>
-  <script src="js/world.js"></script>
-  <script src="js/entities.js"></script>
-  <script src="js/game.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/main.js"></script>
+  <script src="js/prf-v2.js"></script>
 </body>
 </html>

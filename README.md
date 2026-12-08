@@ -1,143 +1,82 @@
 # PRF • Patrulha BR
 
-Jogo de tiro tático 2D em HTML, CSS e JavaScript puro, inspirado na rotina de patrulhamento da
-Polícia Rodoviária Federal. Você assume o turno na BR-101, escolhe fardamento e armamento e
-responde às ocorrências da rodovia — com voz de prisão, uso progressivo da força e consequências
-para cada decisão.
+Simulador operacional 2D em HTML, CSS e JavaScript puro, inspirado nas atividades de patrulhamento ostensivo, fiscalização e segurança viária da Polícia Rodoviária Federal.
 
-> Projeto independente, sem vínculo oficial com a PRF. Nenhuma dependência, biblioteca ou build:
-> é só subir os arquivos no GitHub e ativar o GitHub Pages.
+A proposta não é um jogo de ondas. Você começa no posto, recebe chamados pelo rádio, sai em viatura, aborda veículos, consulta documentos, registra autos, atende sinistros, auxilia usuários e decide quando uma ocorrência precisa de apoio. O uso da força não é o objetivo do turno: é uma exceção de risco, com escalonamento e preservação da vida.
 
----
+> Projeto independente e ficcional, sem vínculo, endosso ou patrocínio da PRF.
 
-## Como jogar
+## O que existe no jogo
+
+- Posto operacional entrável com rádio, garagem, sala, pátio e saída para a BR-101.
+- Rodovia com dois sentidos, acostamento, tráfego, bolsões de abordagem, quilometragem e acesso ao pátio.
+- Viatura dirigível e patrulhamento a pé.
+- Chamados de fiscalização documental, carga irregular, pane no acostamento, sinistro sem vítima e alerta operacional.
+- Abordagem com sinalização, comunicação, documentos, consulta e vistoria visual.
+- Decisões administrativas: orientação, auto de infração, regularização, recolhimento/remoção e liberação.
+- Registro de sinistro, proteção do acostamento, apoio ao usuário e reorganização do fluxo.
+- Apoio escalonado: patrulha de área, NOE regional e GRR. NOE e GRR são recursos raros, reservados para risco e complexidade elevados.
+- Rádio, mapa tático, marcador de ocorrência, relatório operacional e persistência local.
+- Índice de serviço baseado em segurança, atendimento, decisão proporcional e qualidade dos registros, não em abates.
+
+## Controles
 
 | Tecla | Ação |
 | --- | --- |
-| `W` `A` `S` `D` | Movimentação |
-| Mouse | Mirar |
-| Botão esquerdo | Atirar |
-| `Shift` | Correr (consome fôlego) |
-| `Espaço` | Rolamento tático (esquiva rápida) |
-| `R` | Recarregar |
-| `Q` ou roda do mouse | Trocar entre arma primária e pistola |
-| `1` / `2` | Selecionar arma |
-| `E` | Voz de prisão / algemar / reabastecer na viatura |
-| `Esc` | Pausar |
-| `M` | Ligar/desligar som |
+| `W` `A` `S` `D` ou setas | Andar a pé / conduzir a viatura |
+| `E` | Interagir, assumir a viatura, iniciar abordagem ou registrar retorno |
+| `R` | Abrir o rádio e aceitar um chamado |
+| `M` | Abrir o mapa operacional |
+| `Shift` | Aumentar a velocidade da viatura ou caminhar mais rápido |
+| `Esc` | Pausar a escala |
 
-**Objetivo:** sobreviver a todas as ondas do turno. Cada onda neutralizada paga um bônus e abre um
-intervalo de 8 segundos para se reabastecer na viatura.
+## Ciclo de uma ocorrência
 
-### Uso progressivo da força
+1. Consulte o rádio no posto.
+2. Aceite um chamado e siga o marcador amarelo no mapa.
+3. Chegue de viatura ou a pé.
+4. Sinalize o local e inicie o atendimento.
+5. Solicite documentos e consulte os dados quando for uma fiscalização.
+6. Escolha uma decisão proporcional: orientar, autuar, regularizar, remover ou pedir apoio.
+7. Retorne ao posto e registre o retorno no livro operacional.
+8. Pegue o próximo chamado ou encerre a escala pelo menu de pausa.
 
-1. **Voz de prisão** (`E` a até 270 px): quanto mais ferido o suspeito, maior a chance de ele se render.
-2. **Algemar** (segure `E` perto do rendido): a prisão paga **1,5×** mais que o abate.
-3. **Excesso de força**: atirar em suspeito rendido custa 120 créditos; atingir civil custa 200.
-4. Suspeitos rendidos que ficam para trás são conduzidos à delegacia ao fim da onda (paga 0,8×).
+## Apoio especializado
 
-### Turnos (dificuldade e pagamento)
-
-| Turno | Horário | Pagamento | Adversidade |
-| --- | --- | --- | --- |
-| Diurno | 06:00 — 18:00 | x1,00 | Visibilidade total |
-| Noturno | 18:00 — 06:00 | x1,40 | Escuridão, lanterna e suspeitos mais agressivos |
-| Operação Blitz | 00:00 — 04:00 | x1,75 | Chuva, relâmpagos e uma onda extra |
-
-### Fardamento e acessórios
-
-- **Operacional** — máxima mobilidade, sem colete.
-- **Tático** — +45 de colete, 93 % de velocidade.
-- **Choque** — +85 de colete e 14 % de redução de dano, 82 % de velocidade.
-- Acessórios: **Colete Nível II**, **Colete Nível III** e **Lanterna Tática** (mais alcance no escuro).
-
-### Arsenal
-
-| Arma | Calibre | Perfil |
-| --- | --- | --- |
-| PT-840 | .40 S&W | Equilibrada, dotação inicial |
-| RT-38 | .38 SPL | Alto dano, recarga lenta |
-| C-556 | 5.56 mm | Automática, cadência alta |
-| E-12 | Cal. 12 | Oito chumbos por disparo, letal de perto |
-| F-762 | 7.62 mm | Poder de parada máximo |
-
-Os créditos do turno compram armas e fardamento no **Arsenal**. O progresso fica salvo no
-`localStorage` do navegador (créditos, armas, melhor onda, abates e prisões).
-
----
+O jogo diferencia as respostas. A patrulha de área é a primeira camada para controle de local e risco operacional. O NOE regional representa uma unidade especializada para ocorrências de maior complexidade. O GRR é reservado para situações atípicas e críticas. Uma abordagem documental comum não deve gerar uma resposta de operações especiais.
 
 ## Rodar localmente
 
-Não precisa de servidor, build ou instalação:
-
-1. Baixe a pasta do projeto.
-2. Abra `index.html` no navegador (duplo clique já funciona).
-
-Se preferir servir por HTTP:
+Não há dependências, instalação ou build:
 
 ```bash
 python3 -m http.server 8080
 # abra http://localhost:8080
 ```
 
----
+Também é possível abrir `index.html` diretamente no navegador. O progresso fica salvo no `localStorage` deste navegador.
 
-## Publicar no GitHub Pages (passo a passo)
+## Publicar no GitHub Pages
 
-1. Crie um repositório novo no GitHub, por exemplo `prf-patrulha-br`.
-2. Envie os arquivos para a **raiz** do repositório, mantendo a estrutura:
-   ```
-   index.html
-   README.md
-   css/style.css
-   js/*.js
-   ```
-3. No repositório, abra **Settings → Pages**.
-4. Em **Build and deployment → Source**, escolha **Deploy from a branch**.
-5. Selecione a branch `main` e a pasta `/ (root)`; clique em **Save**.
-6. Em 1–2 minutos o jogo estará em:
-   `https://SEU-USUARIO.github.io/prf-patrulha-br/`
+1. Envie `index.html`, `css/`, `js/`, `README.md`, `LICENSE` e `.nojekyll` para a raiz do repositório.
+2. Abra **Configurações → Páginas**.
+3. Em **Compilação e implantação**, escolha **Implantar a partir de uma ramificação**.
+4. Selecione a ramificação `main` e a pasta `/ (raiz)`.
+5. Clique em **Salvar** e aguarde o build.
 
-Dica: se o repositório se chamar `SEU-USUARIO.github.io`, o site fica em
-`https://SEU-USUARIO.github.io/`.
+## Referências de realismo
 
-### Atualizar o jogo
+A reconstrução foi orientada por referências públicas da própria PRF sobre competências de fiscalização, patrulhamento, atendimento de sinistros, multas, medidas administrativas, remoção e apoio especializado:
 
-Edite os arquivos, faça commit e envie para a branch `main`. O GitHub Pages republica sozinho.
+- [Competências institucionais da PRF](https://www.gov.br/prf/pt-br/acesso-a-informacao/institucional/competencias)
+- [Recolhimento e liberação de veículos e documentos](https://www.gov.br/prf/pt-br/seguranca-viaria/liberacao-de-veiculos-e-documentos)
+- [Serviços da PRF](https://www.gov.br/prf/pt-br/servicos)
+- [Instrução Normativa PRF nº 104/2022 — GRR](https://www.gov.br/prf/pt-br/acesso-a-informacao/arquivos-dos-atos-normativos/instrucao-normativa-prf-no-104-de-20-de-dezembro-de-2022.pdf/@@display-file/file)
 
----
+## Estrutura
 
-## Estrutura do código
-
-| Arquivo | Responsabilidade |
-| --- | --- |
-| `index.html` | Estrutura das telas, HUD e canvas |
-| `css/style.css` | Identidade visual (azul-marinho e dourado), layout responsivo |
-| `js/utils.js` | Matemática, colisão, aleatoriedade e helpers |
-| `js/save.js` | Progresso em `localStorage` |
-| `js/weapons.js` | Definições de armamento |
-| `js/gear.js` | Turnos, uniformes e acessórios |
-| `js/audio.js` | Sons sintetizados via WebAudio (sem arquivos externos) |
-| `js/input.js` | Teclado, mouse e mira |
-| `js/world.js` | Cenário procedural da BR-101, colisão e props |
-| `js/entities.js` | Jogador, suspeitos, civis, projéteis, partículas e itens |
-| `js/game.js` | Loop, ondas, IA de combate, iluminação, câmera e HUD |
-| `js/ui.js` | Menus, briefing, arsenal, resultados e avisos |
-| `js/main.js` | Inicialização, resize e atalhos globais |
-
-Todo o cenário, personagens e efeitos são desenhados por código no `<canvas>` — não há imagens,
-fontes ou áudios para baixar.
-
----
-
-## Ajustes rápidos de balanceamento
-
-- Dificuldade e pagamento por turno: `js/gear.js` (`diff`, `pay`, `waves`).
-- Vida, dano e cadência dos suspeitos: `js/entities.js` (`ENEMY_TYPES`).
-- Armas: `js/weapons.js` (`dmg`, `rpm`, `spread`, `mag`, `reload`).
-- Ritmo de spawn: `js/game.js` (`buildWave` e `spawnTimer`).
-
-## Compatibilidade
-
-Chrome, Edge, Firefox e Safari recentes, com Canvas 2D e WebAudio. Recomendado jogar no desktop com
-teclado e mouse. O progresso é salvo apenas no navegador usado — não há servidor nem conta.
+- `index.html` — telas, posto operacional, HUD, rádio, mapa e relatório.
+- `css/style.css` — identidade visual operacional responsiva.
+- `js/prf-v2.js` — mapa, tráfego, viatura, ocorrências, abordagem, decisões, apoio e save.
+- `REFERENCIAS-REALISMO.md` — notas de design e fontes usadas para a reconstrução.
+- `LICENSE` — licença MIT com aviso de não afiliação.
